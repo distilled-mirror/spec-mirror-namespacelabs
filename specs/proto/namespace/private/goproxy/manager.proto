@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package namespace.private.goproxy.v1beta;
+
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/goproxy";
+
+service GoProxyManagerService {
+    rpc EnsureGoProxy(EnsureGoProxyRequest) returns (stream EnsureGoProxyResponse);
+}
+
+message EnsureGoProxyRequest {}
+
+message GoProxyEndpoint {
+    // Module proxy URL to use as a GOPROXY entry. Serves public modules only.
+    string proxy_url = 1;
+    CredentialRequirement credential_requirement = 2;
+}
+
+message EnsureGoProxyResponse {
+    GoProxyEndpoint proxy  = 1;
+    Status          status = 2;
+
+    enum Status {
+        STATUS_UNSPECIFIED          = 0;
+        STATUS_CREATING             = 1;
+        STATUS_WAITING_FOR_INSTANCE = 2;
+        STATUS_READY                = 3;
+    }
+}
+
+enum CredentialRequirement {
+    CREDENTIAL_REQUIREMENT_UNSPECIFIED              = 0;
+    CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN = 1;
+}

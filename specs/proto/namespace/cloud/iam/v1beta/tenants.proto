@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.iam.v1beta;
 
+import "google/protobuf/duration.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/labels.proto";
@@ -263,6 +264,36 @@ service TenantService {
     // - If any active tenants are enrolled in the tenant group, a
     //   `FailedPrecondition` status is returned.
     rpc DeleteTenantGroup(TenantGroupReference) returns (google.protobuf.Empty);
+
+    // Lists the tenant's OIDC trust relationships.
+    rpc ListTrustRelationships(ListTrustRelationshipsRequest) returns (ListTrustRelationshipsResponse);
+
+    // Retrieves an OIDC trust relationship from the tenant.
+    //
+    // ### Errors
+    // - If the relationship does not exist, a `NotFound` status is returned.
+    rpc DescribeTrustRelationship(DescribeTrustRelationshipRequest) returns (DescribeTrustRelationshipResponse);
+
+    // Creates an OIDC trust relationship in the tenant.
+    rpc CreateTrustRelationship(CreateTrustRelationshipRequest) returns (CreateTrustRelationshipResponse);
+
+    // Replaces an OIDC trust relationship's configuration without changing its ID or creation time.
+    //
+    // ### Errors
+    // - If the relationship does not exist, a `NotFound` status is returned.
+    // - If the generation does not match, a `FailedPrecondition` status is
+    //   returned. The current generation can be retrieved from
+    //   ListTrustRelationships or DescribeTrustRelationship.
+    rpc UpdateTrustRelationship(UpdateTrustRelationshipRequest) returns (google.protobuf.Empty);
+
+    // Deletes an OIDC trust relationship from the tenant.
+    //
+    // ### Errors
+    // - If the relationship does not exist, a `NotFound` status is returned.
+    // - If the generation does not match, a `FailedPrecondition` status is
+    //   returned. The current generation can be retrieved from
+    //   ListTrustRelationships or DescribeTrustRelationship.
+    rpc DeleteTrustRelationship(DeleteTrustRelationshipRequest) returns (google.protobuf.Empty);
 }
 
 message CreateTenantRequest {
@@ -567,4 +598,69 @@ message DescribeTenantGroupResponse {
     // The full history of policy revisions, latest first. Each version
     // entry corresponds to one stored revision of the policy.
     repeated TenantGroupPolicy versions = 4;
+}
+
+message ListTrustRelationshipsRequest {}
+
+message ListTrustRelationshipsResponse {
+    repeated Entry trust_relationships = 1;
+
+    message Entry {
+        string id = 1;
+        google.protobuf.Timestamp created_at = 2;
+        TrustRelationshipSpec spec = 3;
+        int64 generation = 4;
+    }
+}
+
+message DescribeTrustRelationshipRequest {
+    string id = 1;
+}
+
+message DescribeTrustRelationshipResponse {
+    int64 generation = 1;
+    string id = 2;
+    google.protobuf.Timestamp created_at = 3;
+    TrustRelationshipSpec spec = 4;
+}
+
+message CreateTrustRelationshipRequest {
+    TrustRelationshipSpec spec = 1;
+}
+
+message CreateTrustRelationshipResponse {
+    string id = 1;
+}
+
+message UpdateTrustRelationshipRequest {
+    string id = 1;
+    // Only update if generation matches. Obtain the current value from
+    // ListTrustRelationships or DescribeTrustRelationship.
+    int64 generation = 2;
+    TrustRelationshipSpec spec = 3;
+}
+
+message DeleteTrustRelationshipRequest {
+    string id = 1;
+    // Only delete if generation matches. Obtain the current value from
+    // ListTrustRelationships or DescribeTrustRelationship.
+    int64 generation = 2;
+}
+
+message TrustRelationshipSpec {
+    // Exact OIDC issuer URL. Namespace discovers its public signing keys.
+    string issuer = 1;
+    // Glob pattern for the token's subject claim.
+    string subject_match = 2;
+    // Defaults to https://federation.namespaceapis.com.
+    string audience = 3;
+    // Permissions granted to exchanged tokens. If empty, tenant defaults apply.
+    repeated Permission default_permissions = 4;
+    // Defaults to one hour, capped by maximum_token_duration.
+    google.protobuf.Duration default_token_duration = 5;
+    // Up to 24 hours.
+    google.protobuf.Duration maximum_token_duration = 6;
+    // Glob patterns for additional string claims. All must match.
+    // Does not support iss, sub, or aud.
+    map<string, string> claim_matches = 7;
 }

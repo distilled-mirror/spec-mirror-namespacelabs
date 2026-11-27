@@ -19,6 +19,7 @@ service DevBoxService {
     // Retained for backwards compatibility; use CreateFromBlueprint instead.
     rpc CreateFromTemplate(CreateFromTemplateRequest) returns (CreateResponse);
     rpc CreateFromBlueprint(CreateFromBlueprintRequest) returns (CreateResponse);
+    // Experimental: this API is not stable and is not ready for production use.
     rpc CreateFromDevbox(CreateFromDevboxRequest) returns (CreateResponse);
     rpc Activate(ActivateRequest) returns (ActivateResponse);
     rpc StreamActivate(ActivateRequest) returns (stream ActivateResponseChunk);
@@ -184,6 +185,7 @@ message CreateRequest {
     namespace.stdlib.HttpCallbackEndpoint        instance_event_callback     = 29; // Receives lifecycle events for every compute instance backing this devbox.
     PersistenceMode                              persistence_mode            = 30;
     repeated ServiceSpec                         services                    = 31;
+    WorkloadTokenSpec                            workload_token              = 32;
 
     bool                         activate              = 6;
     ActivateRequest.Experimental activate_experimental = 7;
@@ -538,6 +540,9 @@ message DevBox {
     NetworkPolicySpec                           network_policy       = 30;
     repeated namespace.stdlib.Label             labels               = 33;
     VersionControlSpec                          version_control      = 34;
+    // Creation-time configuration, not an attestation of a running instance's token.
+    // Tenant restrictions apply at every launch, including when this is unset.
+    WorkloadTokenSpec                            workload_token       = 35;
 
     reserved 6;
     reserved "startup_bytes";
@@ -605,6 +610,8 @@ message DevboxTemplateSpec {
     repeated ServiceSpec          services                      = 20;
     // Overrides the image's privileged setting. Unset uses the image default.
     google.protobuf.BoolValue     privileged                    = 21;
+    // Uses saved defaults when unspecified on save. Tenant restrictions apply at every launch.
+    WorkloadTokenSpec             workload_token                = 22;
 
     enum Type {
         TYPE_UNSPECIFIED       = 0;
@@ -877,6 +884,15 @@ message BlueprintSpec {
     // Terminal sessions to create at startup.
     repeated SessionSpec sessions = 18;
 
+    // The init system the image runs as PID 1. Honored only for tenants in the
+    // devbox.accept_image_init_system experiment.
+    InitSystem init_system = 19;
+
+    enum InitSystem {
+        INIT_SYSTEM_UNKNOWN = 0;  // The agent runs under its bundled tini.
+        SYSTEMD             = 1;
+    }
+
     message PortForward {
         int32  port  = 1;
         string label = 2;
@@ -1109,6 +1125,17 @@ message UpdateResponse {
     DevBox devbox = 1;
 }
 
+message WorkloadTokenSpec {
+    // Tenant policy may restrict this selection at launch.
+    AccessLevel access_level = 1;
+
+    enum AccessLevel {
+        ACCESS_LEVEL_UNSPECIFIED = 0; // Use saved defaults at creation; otherwise follow tenant policy at launch, falling back to Permissive.
+        ACCESS_LEVEL_RESTRICTED = 1;
+        ACCESS_LEVEL_PERMISSIVE = 2; // Default access using the workspace's standard Namespace permissions.
+    }
+}
+
 message DevboxDefaults {
     namespace.cloud.compute.v1beta.InstanceShape instance_shape              = 1;
     string                                       image_name                  = 2;
@@ -1122,6 +1149,7 @@ message DevboxDefaults {
     // maximum_volume_size_gb. 0 means use the system default.
     int64                                        volume_size_gb              = 8;
     NetworkPolicySpec                            network_policy              = 9;
+    WorkloadTokenSpec                            workload_token              = 10;
 }
 
 message UpdateDefaultsRequest {

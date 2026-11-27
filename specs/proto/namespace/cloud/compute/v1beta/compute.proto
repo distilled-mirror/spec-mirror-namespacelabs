@@ -188,6 +188,21 @@ service ComputeService {
     // - If the instance does not exist, a `NotFound` status is returned.
     rpc DescribeInstance(DescribeInstanceRequest) returns (DescribeInstanceResponse);
 
+    // Atomically applies user annotation operations in order without restarting the instance.
+    // Annotations are descriptive metadata, separate from labels and attachments;
+    // they are not used for policy matching or workload identity claims.
+    // Updates are rejected once the instance is shutting down, being destroyed,
+    // terminated, or has failed. Existing annotations remain readable after termination.
+    //
+    // Updated annotations are returned by DescribeInstance and ListInstances and can
+    // be queried using ListInstances.annotation_filter, including after termination.
+    // Requires the instance/update_annotations permission for this instance.
+    //
+    // Returns NotFound if the instance does not exist, or InvalidArgument for
+    // invalid annotations, operation types, or operation payloads.
+    // Returns FailedPrecondition if the instance is terminating or has terminated.
+    rpc UpdateInstanceAnnotations(UpdateInstanceAnnotationsRequest) returns (UpdateInstanceAnnotationsResponse);
+
     // Destroys a previously created instance.
     //
     // ### Errors
@@ -261,6 +276,14 @@ service ComputeService {
     // - If the instance does not expose a VNC service, a `FailedPrecondition` status is returned.
     rpc GetVNCConfig(GetVNCConfigRequest) returns (GetVNCConfigResponse);
 
+    // Returns configurations that can be used to access the instance's remote display using VNC or RDP.
+    // The caller's authentication token must also grant access to the instance ingress when connecting to the returned endpoints.
+    //
+    // ### Errors
+    // - If the instance does not exist, a `NotFound` status is returned.
+    // - If the instance does not expose a VNC or RDP service, a `FailedPrecondition` status is returned.
+    rpc GetRemoteDesktopConfig(GetRemoteDesktopConfigRequest) returns (GetRemoteDesktopConfigResponse);
+
     // Release the currently associated instance ID from a unique tag.
     //
     // Tags are only unique per region. Make sure to select the correct ComputeService endpoint.
@@ -302,6 +325,11 @@ message CreateInstanceRequest {
     // A set of labels that are attached to the new instance. Instances can be
     // queried based on labels, see also ListInstancesRequest.
     repeated namespace.stdlib.Label labels = 5;
+
+    // Descriptive user metadata, separate from labels and attachments. Returned
+    // in instance metadata and searchable using ListInstances.annotation_filter.
+    // Uses the same name, value, and total-size limits as AnnotationOperation.
+    map<string, string> annotations = 22;
 
     // Timestamp of when this instance should be released (in UTC). Requested
     // deadlines can be modified by policy. For example, if a workspace is
@@ -1114,6 +1142,38 @@ message DestroyInstanceRequest {
     string reason = 2;
 }
 
+message UpdateInstanceAnnotationsRequest {
+    string instance_id = 1;
+
+    // Applied in order. Later operations may overwrite earlier operations on the
+    // same annotation. If any operation is invalid, no changes are persisted.
+    repeated AnnotationOperation operations = 2;
+}
+
+message AnnotationOperation {
+    enum Operator {
+        UNKNOWN = 0;
+        UPSERT = 1;
+        REMOVE = 2;
+    }
+
+    // Only UPSERT and REMOVE are accepted.
+    Operator op = 1;
+
+    // A DNS-subdomain name, at most 253 bytes. Required for both operations.
+    string name = 2;
+
+    // At most 1024 bytes. The complete annotation set is limited to 2048 bytes
+    // across names and values. REMOVE requires an empty value; removing an
+    // absent annotation is a no-op.
+    string value = 3;
+}
+
+message UpdateInstanceAnnotationsResponse {
+    // The complete set of annotations after the update.
+    map<string, string> annotations = 1;
+}
+
 message ListInstancesRequest {
     // If a previous response returned a `pagination_cursor`, it can be
     // specified to continue reading results with the same arguments as the
@@ -1142,6 +1202,11 @@ message ListInstancesRequest {
 
     // Only return instances that match the specified filter.
     repeated namespace.stdlib.LabelFilterEntry label_filter = 5;
+
+    // All annotation filters must match. Independent of label_filter, which must
+    // also match when specified. Only EQUAL, NOT_EQUAL, and EXIST are accepted.
+    // NOT_EQUAL also matches instances where the annotation is absent.
+    repeated namespace.stdlib.LabelFilterEntry annotation_filter = 6;
 }
 
 message ListInstancesResponse {
@@ -1297,6 +1362,9 @@ message AllocatedContainer {
     // URLs.
     repeated ExportedContainerPort exported_port = 3;
 
+    // The resolved image reference used to back this container.
+    string image_ref = 4;
+
     message ExportedContainerPort {
         // The original specified protocol.
         ContainerPort.Proto proto = 1;
@@ -1409,6 +1477,10 @@ message InstanceMetadata {
 
     // The user specified instance labels.
     repeated namespace.stdlib.Label labels = 9;
+
+    // Descriptive user metadata, separate from labels and attachments. Not used
+    // for policy matching or workload identity claims.
+    map<string, string> annotations = 14;
 
     // If the used authorization token has a `creator_id`, it is retained for
     // debugging purposes.
@@ -1807,6 +1879,43 @@ message GetVNCConfigResponse {
 
     // The password to use when authenticating to the VNC server, if required.
     string password = 3;
+}
+
+message GetRemoteDesktopConfigRequest {
+    // Required: which instance to provide remote desktop configuration for.
+    string instance_id = 1;
+}
+
+message GetRemoteDesktopConfigResponse {
+    // The configuration to use when accessing the instance's remote display using VNC.
+    // If the instance does not expose a VNC service, this field is not set.
+    VNCConfig vnc = 1;
+
+    // The configuration to use when accessing the instance's remote display using RDP.
+    // If the instance does not expose an RDP service, this field is not set.
+    RDPConfig rdp = 2;
+
+    message VNCConfig {
+        // The VNC endpoint exposed by the instance ingress.
+        string endpoint = 1;
+
+        // The username to use when authenticating to the VNC server, if required.
+        string username = 2;
+
+        // The password to use when authenticating to the VNC server, if required.
+        string password = 3;
+    }
+
+    message RDPConfig {
+        // The RDP endpoint exposed by the instance ingress.
+        string endpoint = 1;
+
+        // The username to use when authenticating to the RDP server.
+        string username = 2;
+
+        // The password to use when authenticating to the RDP server.
+        string password = 3;
+    }
 }
 
 message ReleaseUniqueTagRequest {
