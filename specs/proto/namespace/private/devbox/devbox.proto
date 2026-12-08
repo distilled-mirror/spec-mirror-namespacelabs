@@ -884,8 +884,7 @@ message BlueprintSpec {
     // Terminal sessions to create at startup.
     repeated SessionSpec sessions = 18;
 
-    // The init system the image runs as PID 1. Honored only for tenants in the
-    // devbox.accept_image_init_system experiment.
+    // The init system the image runs as PID 1.
     InitSystem init_system = 19;
 
     enum InitSystem {

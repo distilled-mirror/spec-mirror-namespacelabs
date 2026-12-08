@@ -198,9 +198,13 @@ service ComputeService {
     // be queried using ListInstances.annotation_filter, including after termination.
     // Requires the instance/update_annotations permission for this instance.
     //
-    // Returns NotFound if the instance does not exist, or InvalidArgument for
-    // invalid annotations, operation types, or operation payloads.
-    // Returns FailedPrecondition if the instance is terminating or has terminated.
+    // Errors:
+    // - InvalidArgument: missing instance_id, invalid annotation names or values,
+    //   unsupported operators, invalid condition or operation payloads, or the
+    //   resulting annotation set exceeds its size limit.
+    // - Aborted: at least one condition does not match. In this case no changes are persisted.
+    // - FailedPrecondition: the instance is terminating, terminated, or failed.
+    // - NotFound: the instance does not exist.
     rpc UpdateInstanceAnnotations(UpdateInstanceAnnotationsRequest) returns (UpdateInstanceAnnotationsResponse);
 
     // Destroys a previously created instance.
@@ -1146,8 +1150,18 @@ message UpdateInstanceAnnotationsRequest {
     string instance_id = 1;
 
     // Applied in order. Later operations may overwrite earlier operations on the
-    // same annotation. If any operation is invalid, no changes are persisted.
+    // same annotation. The entire update is atomic: invalid operations or failed
+    // conditions persist no changes.
     repeated AnnotationOperation operations = 2;
+
+    // All conditions must match the stored annotations before any operations
+    // are applied. Matching and updating are atomic with respect to other
+    // annotation updates. An empty list makes the update unconditional.
+    //
+    // EQUAL requires an existing annotation with the specified value, including
+    // an empty value. NOT_EQUAL also matches absent annotations. EXIST requires the annotation to be present. Unknown operators are invalid.
+    // A mismatch returns Aborted; malformed conditions return InvalidArgument.
+    repeated namespace.stdlib.LabelFilterEntry conditions = 3;
 }
 
 message AnnotationOperation {
@@ -1204,7 +1218,7 @@ message ListInstancesRequest {
     repeated namespace.stdlib.LabelFilterEntry label_filter = 5;
 
     // All annotation filters must match. Independent of label_filter, which must
-    // also match when specified. Only EQUAL, NOT_EQUAL, and EXIST are accepted.
+    // also match when specified. EQUAL, NOT_EQUAL, and EXIST are accepted.
     // NOT_EQUAL also matches instances where the annotation is absent.
     repeated namespace.stdlib.LabelFilterEntry annotation_filter = 6;
 }
@@ -1685,9 +1699,12 @@ message VolumeRequest {
     string from_snapshot_id = 5;
 
     // The filesystem to use for a CACHE volume. Supported values are "ext4"
-    // and "xfs" on Linux. If unset, the operating system default is used.
+    // and "xfs" on Linux, and "apfs" and "apfs-asif" on macOS. If unset, the
+    // operating system default is used.
     // XFS requires linux/amd64 and enrollment in the instance.cache_volumes.xfs
     // experiment; requests for XFS are rejected when it is disabled.
+    // APFS ASIF requires enrollment in the instance.cache_volumes.apfs_asif
+    // experiment; requests for it are rejected when it is disabled.
     // This field is not supported for PERSISTENT volumes.
     string filesystem = 6;
 

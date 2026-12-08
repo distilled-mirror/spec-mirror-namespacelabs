@@ -7,6 +7,8 @@ option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/priva
 service GitManagerService {
     rpc EnsureLfsMirror(EnsureLfsMirrorRequest) returns (stream EnsureLfsMirrorResponseChunk);
     rpc EnsureGitSnapshotService(EnsureGitSnapshotServiceRequest) returns (stream EnsureGitSnapshotServiceResponse);
+    rpc GetGitSnapshotsConfiguration(GetGitSnapshotsConfigurationRequest) returns (GetGitSnapshotsConfigurationResponse);
+    rpc UpdateGitSnapshotsConfiguration(UpdateGitSnapshotsConfigurationRequest) returns (UpdateGitSnapshotsConfigurationResponse);
 }
 
 message EnsureLfsMirrorRequest {
@@ -56,4 +58,28 @@ message EnsureGitSnapshotServiceResponse {
 enum CredentialRequirement {
     CREDENTIAL_REQUIREMENT_UNSPECIFIED              = 0;
     CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN = 1;
+}
+
+message GitSnapshotsConfiguration {
+    // Normalized HTTPS repository URLs (for example
+    // https://github.com/acme/repo.git) selected for Git Snapshots.
+    repeated string repositories = 1;
+}
+
+message GetGitSnapshotsConfigurationRequest {}
+
+message GetGitSnapshotsConfigurationResponse {
+    int64                     metadata_version = 1;
+    GitSnapshotsConfiguration configuration    = 2;
+}
+
+message UpdateGitSnapshotsConfigurationRequest {
+    // Required optimistic concurrency token returned by GetGitSnapshotsConfiguration.
+    int64                     match_metadata_version = 1;
+    GitSnapshotsConfiguration configuration          = 2;
+}
+
+message UpdateGitSnapshotsConfigurationResponse {
+    int64                     metadata_version = 1;
+    GitSnapshotsConfiguration configuration    = 2;
 }
