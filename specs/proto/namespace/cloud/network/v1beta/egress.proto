@@ -32,6 +32,9 @@ service EgressPolicyService {
 
     // Lists all egress policies in the workspace.
     rpc ListEgressPolicies(ListEgressPoliciesRequest) returns (ListEgressPoliciesResponse);
+
+    // Deletes an egress policy by tag.
+    rpc DeleteEgressPolicy(DeleteEgressPolicyRequest) returns (DeleteEgressPolicyResponse);
 }
 
 message CreateEgressPolicyRequest {
@@ -78,6 +81,16 @@ message ListEgressPoliciesResponse {
         int64 revision = 2;
     }
 }
+
+message DeleteEgressPolicyRequest {
+    string tag = 1;
+
+    // If set, only delete if the policy revision matches. Obtain the current
+    // value from GetEgressPolicy.
+    optional int64 match_revision = 2;
+}
+
+message DeleteEgressPolicyResponse {}
 
 message EgressPolicy {
     // Workspace-unique tag used to reference this policy from workloads.

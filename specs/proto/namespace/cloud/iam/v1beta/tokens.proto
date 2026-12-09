@@ -181,6 +181,10 @@ message IssueTenantTokenWithOIDCRequest {
 
   // For how long the resulting credentials should be valid.
   google.protobuf.Duration duration = 3;
+
+  // Optional, nonempty subset of the matched trust's effective permissions.
+  // If omitted, uses the trust's permissions or tenant defaults.
+  AccessPolicy access = 4;
 }
 
 message TenantTokenPolicy {

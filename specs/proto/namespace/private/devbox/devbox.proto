@@ -557,6 +557,8 @@ message DevBox {
 message BlueprintRef {
     string blueprint_name = 1;
     string blueprint_id   = 2;
+    // Version whose configuration was used at creation; zero if unknown.
+    int64  version        = 3;
 }
 
 message ImageSource {
