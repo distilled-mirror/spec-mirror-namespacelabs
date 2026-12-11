@@ -66,11 +66,24 @@ message GitSnapshotsConfiguration {
     repeated string repositories = 1;
 }
 
+message GitSnapshotRepositoryStatus {
+    // Normalized HTTPS repository URL matching an entry in configuration.repositories.
+    string repository_url = 1;
+    Status status         = 2;
+
+    enum Status {
+        STATUS_UNSPECIFIED = 0;
+        STATUS_PREPARING   = 1;
+        STATUS_CACHED      = 2;
+    }
+}
+
 message GetGitSnapshotsConfigurationRequest {}
 
 message GetGitSnapshotsConfigurationResponse {
-    int64                     metadata_version = 1;
-    GitSnapshotsConfiguration configuration    = 2;
+    int64                                metadata_version    = 1;
+    GitSnapshotsConfiguration            configuration       = 2;
+    repeated GitSnapshotRepositoryStatus repository_statuses = 3;
 }
 
 message UpdateGitSnapshotsConfigurationRequest {
@@ -80,6 +93,7 @@ message UpdateGitSnapshotsConfigurationRequest {
 }
 
 message UpdateGitSnapshotsConfigurationResponse {
-    int64                     metadata_version = 1;
-    GitSnapshotsConfiguration configuration    = 2;
+    int64                                metadata_version    = 1;
+    GitSnapshotsConfiguration            configuration       = 2;
+    repeated GitSnapshotRepositoryStatus repository_statuses = 3;
 }

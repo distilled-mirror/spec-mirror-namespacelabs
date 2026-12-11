@@ -73,6 +73,11 @@ message QueueSettings {
   OpenTelemetrySettings open_telemetry_settings = 3;
 
   CacheVolumeSettings cache_volume_settings = 4;
+
+  // Names or trailing-* prefixes protected from job-supplied environment overrides.
+  // Takes precedence over BUILDKITE_PROTECTED_ENVIRONMENT_VARIABLES when non-empty.
+  // Hooks, plugins, and agent-inherited values remain allowed.
+  repeated string protected_environment_variables = 5;
 }
 
 message OpenTelemetrySettings {

@@ -8,6 +8,7 @@ import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/labels.proto";
 import "proto/namespace/cloud/iam/v1beta/authz.proto";
 import "proto/namespace/cloud/iam/v1beta/tokens.proto";
+import "proto/namespace/cloud/iam/v1beta/features.proto";
 
 // TenantService allows the creation, and management of "tenants" in Namespace's
 // platform. Tenants can own resources, but sharing of resources across tenants
@@ -399,6 +400,11 @@ message TenantPolicy {
     // removes a previously configured expiration.
     ExpirationPolicy expiration_policy = 4;
 
+    // Feature opt-ins combine with those of enrolled tenant groups. Use a
+    // separate policy entry without policy/value or expiration_policy. An empty
+    // entry clears this tenant's feature opt-ins without disabling group opt-ins.
+    repeated TenantFeature enabled_features = 5;
+
     // Configures when a tenant should expire. An expired tenant can no longer be
     // used and will be scheduled for deletion.
     message ExpirationPolicy {
@@ -556,6 +562,11 @@ message TenantGroupPolicy {
     // The policy-specific value. It may be a string, number, or serialized
     // message (e.g. JSON).
     string value = 2;
+
+    // Feature opt-ins combine with those of each tenant and its other groups.
+    // Use a separate policy entry without policy/value. An empty entry clears
+    // this group's feature opt-ins.
+    repeated TenantFeature enabled_features = 3;
 }
 
 message ListTenantGroupsRequest {
