@@ -8,7 +8,7 @@ import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/labels.proto";
 import "proto/namespace/stdlib/matchers.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/registry/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/registry/v1beta;registryv1beta";
 
 // ContainerRegistryService allows the management of container images stored in
 // the workspace's private container registry (`nscr.io`). It supports listing

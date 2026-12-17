@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.private.sessions.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/sessions";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/sessions;sessionsv1beta";
 
 import "google/protobuf/timestamp.proto";
 

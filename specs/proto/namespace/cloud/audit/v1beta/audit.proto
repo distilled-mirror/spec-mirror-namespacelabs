@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.audit.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/audit/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/audit/v1beta;auditv1beta";
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.testing.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/testing/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/testing/v1beta;testingv1beta";
 
 import "google/protobuf/duration.proto";
 import "google/protobuf/empty.proto";

@@ -4,7 +4,7 @@ package namespace.cloud.compute.v1beta;
 
 import "proto/namespace/cloud/compute/v1beta/compute.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta;computev1beta";
 
 // CommandService allows executing commands in containers running within
 // compute instances.

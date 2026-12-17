@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.integrations.gradle.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/gradle/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/gradle/v1beta;gradlev1beta";
 
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/cloud/iam/v1beta/authz.proto";

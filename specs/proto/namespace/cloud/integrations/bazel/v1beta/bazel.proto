@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.integrations.bazel.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/bazel/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/bazel/v1beta;bazelv1beta";
 
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/cloud/integrations/bazel/v1beta/invocation_report.proto";

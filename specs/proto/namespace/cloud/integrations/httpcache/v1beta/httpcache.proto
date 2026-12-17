@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.integrations.httpcache.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/httpcache/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/integrations/httpcache/v1beta;httpcachev1beta";
 
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/cloud/iam/v1beta/authz.proto";

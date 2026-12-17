@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.github.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/github/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/github/v1beta;githubv1beta";
 
 import "proto/namespace/private/images/baseimage.proto";
 import "proto/namespace/stdlib/matchers.proto";

@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.private.devbox.extra.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/devbox/extra";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/devbox/extra;extrav1beta";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/duration.proto";

@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package namespace.cloud.compute.v1beta;
 
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta;computev1beta";
+
 import "proto/namespace/stdlib/matchers.proto";
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/timeseries.proto";

@@ -5,7 +5,7 @@ package namespace.cloud.image.v1beta;
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/image/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/image/v1beta;imagev1beta";
 
 // ImageService provides container image blueprint management and building.
 // Blueprints define how container images are built (from a Dockerfile or APT

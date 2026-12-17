@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.compute.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta;computev1beta";
 
 message UsagePolicy {
     ConcurrencyLimits              concurrency_limits  = 1;  // If set, limits how many resources can be used concurrently.

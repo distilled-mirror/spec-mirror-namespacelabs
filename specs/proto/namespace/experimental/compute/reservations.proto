@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package namespace.experimental.compute;
 
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/experimental/compute";
+
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/cloud/compute/v1beta/compute.proto";
 

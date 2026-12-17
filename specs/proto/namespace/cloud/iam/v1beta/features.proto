@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.iam.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/iam/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/iam/v1beta;iamv1beta";
 
 enum TenantFeature {
     TENANT_FEATURE_UNSPECIFIED = 0;

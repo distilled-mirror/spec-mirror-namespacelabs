@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.compute.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/compute/v1beta;computev1beta";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
@@ -311,6 +311,28 @@ service ComputeService {
     rpc ListInstanceNotifications(ListInstanceNotificationsRequest) returns (ListInstanceNotificationsResponse);
 }
 
+// Describes how to replace an instance's deadline when it starts.
+message Deadline {
+    Op op = 1;
+
+    // Required when op is ABSOLUTE.
+    google.protobuf.Timestamp absolute = 2;
+
+    // Required when op is RELATIVE.
+    google.protobuf.Duration relative = 3;
+
+    enum Op {
+        // Leave the existing deadline unchanged.
+        UNKNOWN = 0;
+        // Use absolute, subject to workspace policy limits measured from instance creation.
+        ABSOLUTE = 1;
+        // Use the start time plus relative, subject to workspace policy limits.
+        RELATIVE = 2;
+        // Apply the same default as creation without an explicit deadline, upon instance start.
+        DEFAULT = 3;
+    }
+}
+
 message CreateInstanceRequest {
     // The shape of the instance to be created.
     InstanceShape shape = 1;
@@ -348,6 +370,10 @@ message CreateInstanceRequest {
     // Note: In JSON format, the Timestamp type is encoded as a string in the
     // [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) format.
     google.protobuf.Timestamp deadline = 6;
+
+    // Replaces the deadline when the instance first starts. The initial
+    // deadline remains in effect until then. Unset leaves the deadline unchanged.
+    Deadline deadline_after_start = 23;
 
     // Deprecated and ignored; it used to allow creation queueing.
     bool interactive = 7;

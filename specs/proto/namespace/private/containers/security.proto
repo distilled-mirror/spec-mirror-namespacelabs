@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package namespace.private.containers.v1beta;
+
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/containers;containersv1beta";
+
+message SecurityOpts {
+    Seccomp     seccomp      = 1;
+    SystemPaths system_paths = 2;
+
+    enum Seccomp {
+        SECCOMP_DEFAULT    = 0;  // The runtime's default profile, which denies e.g. pivot_root.
+        SECCOMP_UNCONFINED = 1;
+    }
+
+    enum SystemPaths {
+        SYSTEM_PATHS_DEFAULT    = 0;  // /proc and /sys subpaths are masked or read-only, which prevents mounting a fresh procfs.
+        SYSTEM_PATHS_UNCONFINED = 1;
+    }
+}

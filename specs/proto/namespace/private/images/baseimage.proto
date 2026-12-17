@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.private.images.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/images";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/images;imagesv1beta";
 
 import "google/protobuf/timestamp.proto";
 

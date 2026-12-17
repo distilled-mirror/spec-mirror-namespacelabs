@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package namespace.cloud.buildkite;
 
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/buildkite";
+
 import "google/protobuf/timestamp.proto";
 
 service JobsService {

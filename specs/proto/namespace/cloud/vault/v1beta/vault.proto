@@ -6,7 +6,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/labels.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/vault/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/vault/v1beta;vaultv1beta";
 
 // VaultService allows the management of secrets for a workspace. Secrets are
 // versioned, encrypted objects that can be referenced by compute instances at

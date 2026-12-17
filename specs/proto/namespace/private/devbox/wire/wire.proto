@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.private.devbox.wire.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/devbox/wire";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/devbox/wire;wirev1beta";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/duration.proto";

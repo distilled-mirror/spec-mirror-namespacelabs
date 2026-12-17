@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "proto/namespace/cloud/compute/v1beta/compute.proto";
 import "proto/namespace/stdlib/time/date.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/builder/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/builder/v1beta;builderv1beta";
 
 // BuilderService allows the creation, and management of remote builders backed by Namespace compute.
 // Builder instances are used to build container images remotely with persistent caching.

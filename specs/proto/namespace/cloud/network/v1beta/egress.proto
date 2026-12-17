@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.cloud.network.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/network/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/network/v1beta;networkv1beta";
 
 import "proto/namespace/stdlib/callback.proto";
 

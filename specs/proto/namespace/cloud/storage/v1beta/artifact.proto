@@ -8,7 +8,7 @@ import "google/protobuf/timestamp.proto";
 import "proto/namespace/stdlib/labels.proto";
 import "proto/namespace/stdlib/matchers.proto";
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/storage/v1beta";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/cloud/storage/v1beta;storagev1beta";
 
 // ArtifactsService allows the management of binary artifacts used by a
 // workspace. Artifacts are stored as versioned, labeled objects that can be

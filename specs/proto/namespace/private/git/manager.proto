@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package namespace.private.git.v1beta;
 
-option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/git";
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/private/git;gitv1beta";
 
 service GitManagerService {
     rpc EnsureLfsMirror(EnsureLfsMirrorRequest) returns (stream EnsureLfsMirrorResponseChunk);
