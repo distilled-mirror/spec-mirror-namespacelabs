@@ -35,6 +35,43 @@ service EgressPolicyService {
 
     // Deletes an egress policy by tag.
     rpc DeleteEgressPolicy(DeleteEgressPolicyRequest) returns (DeleteEgressPolicyResponse);
+
+    // Lists the Namespace-managed rulesets available in additional_rulesets.
+    rpc ListEgressRulesets(ListEgressRulesetsRequest) returns (ListEgressRulesetsResponse);
+
+    // Returns the current rules in a Namespace-managed ruleset.
+    rpc GetEgressRuleset(GetEgressRulesetRequest) returns (GetEgressRulesetResponse);
+}
+
+message ListEgressRulesetsRequest {}
+
+message ListEgressRulesetsResponse {
+    repeated EgressRulesetEntry rulesets = 1;
+
+    message EgressRulesetEntry {
+        string tag         = 1;
+        string description = 2;
+        repeated string aliases = 3;
+    }
+}
+
+message GetEgressRulesetRequest {
+    // Canonical tag or alias. Matching ignores case and surrounding whitespace.
+    string tag = 1;
+}
+
+message GetEgressRulesetResponse {
+    EgressRuleset ruleset = 1;
+}
+
+message EgressRuleset {
+    // The canonical tag, even when the request used an alias.
+    string tag         = 1;
+    string description = 2;
+
+    // Rules in evaluation order. INJECT rules omit values and their sources.
+    repeated EgressPolicySpec.Rule rules = 3;
+    repeated string aliases = 4;
 }
 
 message CreateEgressPolicyRequest {
@@ -110,7 +147,7 @@ message EgressPolicySpec {
     // Rules applied in order to outbound connections.
     repeated Rule rules = 4;
 
-    // Tags of Namespace-managed egress rulesets appended to rules.
+    // Tags or aliases of Namespace-managed egress rulesets appended to rules.
     repeated string additional_rulesets = 5;
 
     // Deprecated. Only supported in inline egress policies during instance

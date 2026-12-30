@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package namespace.workload;
+
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/workload";
+
+import "google/protobuf/timestamp.proto";
+
+service WorkloadIdentity {
+    rpc FetchCredential(FetchCredentialRequest) returns (FetchCredentialResponse);
+}
+
+message FetchCredentialRequest {
+    string audience = 1;
+    string key_id   = 2;
+}
+
+message FetchCredentialResponse {
+    // nscy_-prefixed ML-DSA-65 workload grant bound to the requested instance key.
+    string                    credential = 1;
+    google.protobuf.Timestamp expires_at = 2;
+}

@@ -472,9 +472,16 @@ message AgentBoot {
             }
 
             message Cursor {
-                string worker_id  = 1;
-                string pool_name  = 2;
-                string request_id = 3;
+                string             worker_id       = 1;
+                string             pool_name       = 2;
+                string             request_id      = 3;
+                IdentitySocketMode identity_socket = 4;
+                repeated string repository_targets = 5;
+
+                enum IdentitySocketMode {
+                    IDENTITY_SOCKET_DISABLED = 0;
+                    IDENTITY_SOCKET_ENABLED = 1;
+                }
             }
 
             message ClaudeAgent {}

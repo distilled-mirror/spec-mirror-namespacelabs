@@ -278,6 +278,7 @@ message ActivateRequest {
             string worker_id    = 2;
             string pool_name    = 3;
             string request_id   = 4;
+            repeated string repositories = 5;
         }
 
         message ClaudeAgent {}
@@ -645,6 +646,12 @@ message DevboxTemplateSpec {
 
         message CursorWorkerSpec {
             string pool_name = 1;
+            PoolMode pool_mode = 2;
+
+            enum PoolMode {
+                ANY_REPOSITORY = 0;
+                BLUEPRINT_REPOSITORY = 1;
+            }
         }
 
         message ClaudeEnvironmentSpec {
@@ -1206,6 +1213,7 @@ message NetworkPolicySpec {
 message Integrations {
     TailscaleIntegration tailscale      = 1;
     ClaudeIntegration    claude         = 2;
+    CursorIntegration    cursor         = 3;
 
     message TailscaleIntegration {
         // Name of a tenant-level Tailscale integration spec (defined in tenant policy
@@ -1217,6 +1225,17 @@ message Integrations {
     message ClaudeIntegration {
         string integration_id    = 1;
         string claude_session_id = 2;
+    }
+
+    message CursorIntegration {
+        enum IdentitySocketMode {
+            IDENTITY_SOCKET_UNSPECIFIED = 0;
+            IDENTITY_SOCKET_DISABLED = 1;
+            IDENTITY_SOCKET_ENABLED = 2;
+        }
+
+        // Only explicit opt-in lets processes running as the worker user request Cursor OIDC tokens.
+        IdentitySocketMode identity_socket = 1;
     }
 }
 

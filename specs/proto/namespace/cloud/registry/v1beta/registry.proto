@@ -92,6 +92,56 @@ service ContainerRegistryService {
 
     // Returns the current image expiration policy for a specific repository.
     rpc GetRepositoryPolicy(GetRepositoryPolicyRequest) returns (GetRepositoryPolicyResponse);
+
+    // Issues a short-lived credential of the requested type for the workspace's
+    // container registries, such as HTTP basic auth for a Docker credential helper.
+    //
+    // The credential carries only the caller's container registry permissions.
+    // When the caller authenticates as a workload, such as a Namespace instance,
+    // the credential keeps the workload's identity and location, so registry
+    // operations are attributed to the workload and served from its site.
+    //
+    // ### Errors
+    // - If `auth_type` is unspecified, `duration` is negative or longer than one hour, or
+    //   `repository` contains a wildcard, an `InvalidArgument` status is returned.
+    // - If the caller has no container registry permissions, or none on `repository`, a
+    //   `PermissionDenied` status is returned.
+    rpc IssueRegistryCredential(IssueRegistryCredentialRequest) returns (IssueRegistryCredentialResponse);
+}
+
+message IssueRegistryCredentialRequest {
+    // Required. The type of credential to issue.
+    RegistryAuthType auth_type = 1;
+
+    // How long the credential remains valid. Defaults to, and may not exceed, one hour.
+    google.protobuf.Duration duration = 2;
+
+    // Optional. Restricts the credential to one repository, such as `myapp` for
+    // `nscr.io/<workspace>/myapp`, with the caller's actions on it.
+    string repository = 3;
+}
+
+enum RegistryAuthType {
+    REGISTRY_AUTH_TYPE_UNSPECIFIED = 0;
+
+    // HTTP basic authentication with a username and password.
+    REGISTRY_AUTH_TYPE_BASIC = 1;
+}
+
+message IssueRegistryCredentialResponse {
+    // The type of the issued credential, matching the request.
+    RegistryAuthType auth_type = 1;
+
+    // Set when `auth_type` is `REGISTRY_AUTH_TYPE_BASIC`.
+    BasicAuth basic_auth = 2;
+
+    // When the credential stops being accepted.
+    google.protobuf.Timestamp expires_at = 3;
+}
+
+message BasicAuth {
+    string username = 1;
+    string password = 2;
 }
 
 message ShareImageRequest {

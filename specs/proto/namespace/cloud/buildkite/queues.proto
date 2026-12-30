@@ -80,6 +80,36 @@ message QueueSettings {
   // Takes precedence over BUILDKITE_PROTECTED_ENVIRONMENT_VARIABLES when non-empty.
   // Hooks, plugins, and agent-inherited values remain allowed.
   repeated string protected_environment_variables = 5;
+
+  CheckoutSettings checkout_settings = 6;
+}
+
+// Applied as agent startup flags, independently of protected_environment_variables.
+// Unspecified fields retain the agent's defaults and inherited configuration.
+message CheckoutSettings {
+  // FROM_JOB allows hooks, plugins, and the Job API to override checkout settings.
+  // NONE also allows pipeline/step environment overrides. STRICT blocks all of them.
+  // Mirror settings and submodule clone config remain agent-authoritative in every mode.
+  // Environment protection remains active in every mode.
+  OverrideMode override_mode = 1;
+
+  // Verifies branch membership, not commit signatures. OFF skips verification and
+  // its history-deepening fetches, including the full-history fallback.
+  CommitVerification commit_verification = 2;
+
+  enum OverrideMode {
+    OVERRIDE_MODE_UNSPECIFIED = 0;
+    OVERRIDE_MODE_FROM_JOB = 1;
+    OVERRIDE_MODE_NONE = 2;
+    OVERRIDE_MODE_STRICT = 3;
+  }
+
+  enum CommitVerification {
+    COMMIT_VERIFICATION_UNSPECIFIED = 0;
+    COMMIT_VERIFICATION_OFF = 1;
+    COMMIT_VERIFICATION_STRICT = 2;
+    COMMIT_VERIFICATION_FAIL_CLOSED = 3;
+  }
 }
 
 message OpenTelemetrySettings {

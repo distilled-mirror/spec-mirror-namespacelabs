@@ -71,6 +71,9 @@ message GitSnapshotRepositoryStatus {
     string repository_url = 1;
     Status status         = 2;
 
+    // Size in bytes of the latest cached mirror blob, when status is STATUS_CACHED.
+    int64 size_bytes = 3;
+
     enum Status {
         STATUS_UNSPECIFIED = 0;
         STATUS_PREPARING   = 1;

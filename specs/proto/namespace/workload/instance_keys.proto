@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package namespace.workload;
+
+option go_package = "namespacelabs.dev/internal/public/gen/proto/namespace/workload";
+
+import "google/protobuf/timestamp.proto";
+
+enum KeyAlgorithm {
+    KEY_ALGORITHM_UNSPECIFIED = 0;
+    KEY_ALGORITHM_ML_DSA_44   = 1;
+}
+
+service InstanceKeys {
+    rpc GetPublicKey(GetPublicKeyRequest) returns (InstanceKey);
+    rpc GetKeyCertificate(GetKeyCertificateRequest) returns (KeyCertificate);
+    rpc Sign(SignRequest) returns (SignResponse);
+}
+
+message GetPublicKeyRequest {
+    // Empty selects the current instance key, generating one lazily on first use.
+    string key_id = 1;
+}
+
+message GetKeyCertificateRequest {
+    // Empty selects the current instance key, generating one lazily on first use.
+    string key_id = 1;
+}
+
+message InstanceKey {
+    string                    key_id     = 1;
+    KeyAlgorithm              algorithm  = 2;
+    // Raw FIPS 204 ML-DSA-44 public key bytes (1312 bytes).
+    bytes                     public_key = 3;
+    google.protobuf.Timestamp created_at = 4;
+}
+
+message KeyCertificate {
+    InstanceKey key = 1;
+    // Base64url-encoded controller-signed ML-DSA-65 certificate binding key.public_key to the instance identity.
+    string certificate = 2;
+    // Regional issuer URL that certified this key (used as SignedEnvelope.iss).
+    string issuer = 3;
+}
+
+message SignRequest {
+    string key_id  = 1;
+    // Raw message bytes signed directly with ML-DSA (max 64 KiB).
+    bytes  message = 2;
+    // FIPS 204 domain separation context (max 255 bytes). Reserved issuer contexts are rejected.
+    string context = 3;
+}
+
+message SignResponse {
+    // FIPS 204 ML-DSA-44 signature bytes (2420 bytes).
+    bytes signature = 1;
+}
